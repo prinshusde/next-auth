@@ -1,4 +1,6 @@
+import User from "@/models/userModel";
 import nodemailer from "nodemailer"
+import bcrypt from "bcryptjs";
 
 
 
@@ -10,6 +12,20 @@ export const sendEmail = async ({email,mailType,userId}:{
       try {
 
     //TODO:configure mail for usage
+
+    const token = bcrypt.hash(userId.toString(),10)
+
+    if(mailType==="VERIFY"){
+          await User.findByIdAndUpdate(userId,{
+            verifyToken:token,
+            verifyTokenExpiry:Date.now()+3600000
+          })
+    }else if(mailType==="RESET"){
+        await User.findByIdAndUpdate(userId,{
+            forgotPasswordToken:token,
+            forgotPasswordTokenExpiry:Date.now()+3600000
+          })
+    }
 
         const transporter = nodemailer.createTransport({
             host: "smtp.example.com",
