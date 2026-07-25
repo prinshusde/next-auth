@@ -22,18 +22,18 @@ export async function POST(request:NextRequest){
     const user = await User.findOne({email})
 
     if(user){
-        NextResponse.json(
+        return NextResponse.json(
             {error:"User already exists"},
             {status:400}
         )
     }
 
     const salt =await bcrypt.genSalt(10);
-    const hashedPassword = bcrypt.hash(password,salt);
+    const hashedPassword = await bcrypt.hash(password,salt);
 
     const newUser = new User({
         name,
-        userName:username,
+        username,
         email,
         password:hashedPassword
     })
@@ -46,7 +46,7 @@ export async function POST(request:NextRequest){
 
     await sendEmail({email,mailType:"VERIFY",userId:savedUser._id})
 
-    NextResponse.json({
+    return NextResponse.json({
         message:"User Registered Successfully",
         success:true,
         savedUser

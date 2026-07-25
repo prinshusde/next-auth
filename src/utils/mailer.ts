@@ -17,7 +17,7 @@ export const sendEmail = async ({email,mailType,userId}:{
 
     //TODO:configure mail for usage
 
-    const token = bcrypt.hash(userId.toString(),10)
+    const token = await bcrypt.hash(userId.toString(),10)
 
     const actionText =
   mailType === "VERIFY" ? "verify your email" : "reset your password";

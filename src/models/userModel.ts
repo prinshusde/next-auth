@@ -4,7 +4,7 @@ const userSchema = new mongoose.Schema({
       name:{
           type:String
       },
-       userName:{
+       username:{
           type:String,
           required:[true,"Please Provide Username"],
           unique:true
