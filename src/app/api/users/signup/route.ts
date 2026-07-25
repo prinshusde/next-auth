@@ -13,7 +13,7 @@ connect()
 export async function POST(request:NextRequest){
    try {
 
-    const reqBody = request.json()
+    const reqBody = await request.json()
 
     const {name,username,email,password} = reqBody;
 

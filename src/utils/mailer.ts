@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 
 
 
+
+
 export const sendEmail = async ({email,mailType,userId}:{
     email:string,
     mailType:"VERIFY" |"RESET",
@@ -11,9 +13,15 @@ export const sendEmail = async ({email,mailType,userId}:{
 })=>{
       try {
 
+        const path = mailType === "VERIFY" ? "verifyemail" : "resetpassword";
+
     //TODO:configure mail for usage
 
     const token = bcrypt.hash(userId.toString(),10)
+
+    const actionText =
+  mailType === "VERIFY" ? "verify your email" : "reset your password";
+const link = `${process.env.DOMAIN}/${path}?token=${token}`;
 
     if(mailType==="VERIFY"){
           await User.findByIdAndUpdate(userId,{
@@ -28,7 +36,7 @@ export const sendEmail = async ({email,mailType,userId}:{
     }
 
         const transporter = nodemailer.createTransport({
-            host: "smtp.example.com",
+            host: "sandbox.smtp.mailtrap.io",
             port: 587,
             secure: false, // use STARTTLS (upgrade connection to TLS after connecting)
             auth: {
@@ -42,7 +50,10 @@ export const sendEmail = async ({email,mailType,userId}:{
             from: 'prinshusdework@gmail.com', // sender address
             to: email, // list of recipients
             subject: mailType==="VERIFY"?"Verify your email":"Reset your password",
-            html: "<b>Hello world?</b>", // HTML body
+            html: `<p>Click <a href="${link}">here</a> to ${actionText}
+            or copy and paste the link below in your browser.<br>
+            ${link}
+            </p>`, // HTML body
           }
 
 
