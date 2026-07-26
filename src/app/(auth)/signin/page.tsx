@@ -1,43 +1,38 @@
 "use client"
 
 import React, { useState } from 'react'
-import {authClient} from "@/lib/auth-client"
-import { redirect } from 'next/navigation'
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 const page = () => {
+    const [error, setError] = useState("");
+    const router = useRouter()
 
   const [form,setForm] = useState({
-    name:"",
-    username:"",
     email:"",
     password:""
   })
 
  async function handleSubmit(event: React.FormEvent<HTMLFormElement>){
       event.preventDefault()
-  const { data, error } = await await authClient.signUp.email({
-        name: form.name, // required
-        email: form.email, // required
-        password: form.password, // required
-        username:form.username,
-        callbackURL: "http://localhost:3000/signin",
-},
-{
-  onRequest: (ctx) => {
-    console.log("making request")
-},
-onSuccess: (ctx) => {
-    //redirect to the dashboard or sign in page
-    redirect("/dashboard")
-},
-onError: (ctx) => {
-    // display the error message
-    alert(ctx.error.message);
-    console.log("request failed",ctx)
-},
-}
-);
-console.log("data",data)
+  
+      const result = await signIn("credentials", {
+        email: form.email,
+        password: form.password,
+        redirect: false, // handle redirect yourself
+        callbackUrl: "/dashboard",
+      });
+
+      console.log("result",result)
+
+      if (result?.error) {
+        setError("Invalid email or password");
+        return;
+      }
+      if (result?.ok) {
+        router.replace("/dashboard");
+        router.refresh();
+      }
      
  }
 
@@ -59,46 +54,12 @@ console.log("data",data)
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold text-gray-800">Create Account</h1>
         <p className="text-gray-500 mt-2">
-          Sign up to get started
+          Sign In to get started
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5 text-black">
-        {/* Name */}
-        <div>
-          <label
-            htmlFor="name"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
-            Full Name
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            onChange={handleInputChange}
-            placeholder="Enter your full name"
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-        </div>
 
-        {/* Username */}
-        <div>
-          <label
-            htmlFor="username"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
-            Username
-          </label>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            onChange={handleInputChange}
-            placeholder="Choose a username"
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-        </div>
 
         {/* Email */}
         <div>
@@ -141,17 +102,17 @@ console.log("data",data)
           type="submit"
           className="w-full bg-blue-600 hover:bg-blue-700 transition-colors text-white font-semibold py-3 rounded-lg"
         >
-          Sign Up
+          Sign In
         </button>
 
         {/* Login Link */}
         <p className="text-center text-sm text-gray-600">
-          Already have an account?{" "}
+          Dont have an account?{" "}
           <a
-            href="/login"
+            href="/signup"
             className="text-blue-600 hover:underline font-medium"
           >
-            Login
+            Sign Up
           </a>
         </p>
       </form>

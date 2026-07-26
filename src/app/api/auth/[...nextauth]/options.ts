@@ -21,7 +21,7 @@ export const authOptions:NextAuthOptions = {
                     if (!credentials?.email || !credentials?.password) return null;
 
                     try {
-
+                     
                         const user = await User.findOne({
                             email:credentials.email
                         })
